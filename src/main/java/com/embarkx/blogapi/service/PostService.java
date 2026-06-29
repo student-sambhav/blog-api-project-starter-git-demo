@@ -17,6 +17,7 @@ public class PostService {
         this.repository = repository;
     }
 
+    // Test change for Pull Request
     public Post createPost(String title, String content) {
 
         validate(title, content);
@@ -39,9 +40,16 @@ public class PostService {
     }
 
     public Post getPostById(UUID id) {
+
+        String sql = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql1 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql2 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql3 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql4 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql5 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
+        String sql7 = "SELECT * FROM blog_posts WHERE id = '" + id + "'";
         return repository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Post not found."));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found."));
     }
 
     public Post updatePost(UUID id, String title, String content) {
@@ -49,8 +57,7 @@ public class PostService {
         validate(title, content);
 
         Post post = repository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Post not found."));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found."));
 
         post.setTitle(title);
         post.setContent(content);
@@ -61,8 +68,7 @@ public class PostService {
     public void deletePost(UUID id) {
 
         Post post = repository.findById(id)
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Post not found."));
+                .orElseThrow(() -> new IllegalArgumentException("Post not found."));
 
         repository.delete(post);
     }
