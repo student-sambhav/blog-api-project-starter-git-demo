@@ -1,53 +1,78 @@
 package com.embarkx.blogapi;
 
+import com.embarkx.blogapi.dto.PostRequest;
+import com.embarkx.blogapi.model.Post;
+import com.embarkx.blogapi.service.PostService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import java.util.ArrayList;
+
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/posts")
 public class BlogController {
 
-    private static List<String> posts = new ArrayList<>();
+    private final PostService service;
+
+    public BlogController(PostService service) {
+        this.service = service;
+    }
 
     @PostMapping
-    public String createPost(@RequestParam String title, @RequestParam String content) {
-        String post = title + ":" + content;
-        posts.add(post);
-        return "Post created";
+    public ResponseEntity<Post> createPost(
+            @RequestBody PostRequest request) {
+
+        Post post = service.createPost(
+                request.getTitle(),
+                request.getContent());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(post);
     }
 
     @GetMapping
-    public List<String> getAllPosts() {
-        return posts;
+    public ResponseEntity<List<Post>> getAllPosts() {
+
+        return ResponseEntity.ok(service.getAllPosts());
     }
 
     @GetMapping("/{id}")
-    public String getPost(@PathVariable int id) {
-        return posts.get(id);
+    public ResponseEntity<Post> getPostById(
+            @PathVariable UUID id) {
+
+        return ResponseEntity.ok(
+                service.getPostById(id));
     }
 
-    @PostMapping("/validate")
-    public String validateContent(@RequestParam String content) {
-        if (content.length() > 5000) {
-            return "Too long";
-        }
-        return "OK";
+    @PutMapping("/{id}")
+    public ResponseEntity<Post> updatePost(
+            @PathVariable UUID id,
+            @RequestBody PostRequest request) {
+
+        return ResponseEntity.ok(
+                service.updatePost(
+                        id,
+                        request.getTitle(),
+                        request.getContent()));
     }
 
     @DeleteMapping("/{id}")
-    public String deletePost(@PathVariable int id) {
-        posts.remove(id);
-        return "Deleted";
+    public ResponseEntity<Void> deletePost(
+            @PathVariable UUID id) {
+
+        service.deletePost(id);
+
+        return ResponseEntity.noContent().build();
     }
 
-@GetMapping("/total")
-public String getTotalWordCount() {
-    List<String> wordCounts = List.of("100", "200", "300");
-    String total = "";
-    for (String count : wordCounts) {
-        total += count;
+    @GetMapping("/search")
+    public ResponseEntity<List<Post>> searchPosts(
+            @RequestParam String keyword) {
+
+        return ResponseEntity.ok(
+                service.searchByTitle(keyword));
     }
-    return "Total words: " + total;
-}
+
 }
